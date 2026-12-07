@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+### 2026-12-07 功能：vless+reality 节点注入 support-x25519mlkem768（v2.7 线同步 + 版本 2.7.4）
+
+- 开始：2026-12-07 14:40 +08:00 (UTC+8)
+- 结束：2026-12-07 14:55 +08:00 (UTC+8)
+- 类型：功能新增 / 客户端兼容 / JS 覆写脚本 / 双版本线同步
+- 对象：`src/args.ts`、`src/main.ts`、`src/types.ts`、`README.md`、`package.json`（2.7.3 → 2.7.4）、`_fork/CHANGELOG.md`
+- 原因：bwh1 升到 v26.12.6（内嵌 xray 26.11.9）后 mihomo 系 Clash 断连，根因 = `xtls/reality` commit `8cdf7bf9`（2026-09-08）强制 ClientHello 带 X25519MLKEM768，而 mihomo 默认剥掉 MLKEM。此开关已合入 main（2.5 线，PR #8）；本线同步补齐。另查明 jsdelivr 无版本 URL（`gh/user/repo/file`）实际取**最高 semver 版本**（当前 2.7.3），非默认分支——故 v2.7 线必须带开关并随 v2.7.4 发版，该 URL 才能把"最新"切到带开关的脚本。
+- 修改：与 main 线同一改法——新增 `mlkem` 参数（默认开启，`#mlkem=false` 关闭）；`main()` 对 vless+reality 节点注入 `support-x25519mlkem768: true`；`package.json` 2.7.3 → 2.7.4。
+- 验证：`npm run artifacts` 退出码 0；`prettier --check` / `npm run lint` 通过；node vm 调 `main()`：默认与 `mlkem=true` 注入、`mlkem=false` 不注入、vmess 不注入；本线 src 注入点与 main 一致。
+- 影响：合并后由 USER 在 GitHub 建 `src-v2.7.4` tag → release.yaml 重建 dist 产物 v2.7.4（含开关）→ jsdelivr 无版本 URL 将解析到带开关的 2.7.4。
+- 撤回：否
+- author: sentinel-claude-01（哨兵 Claude），经 USER 授权操作 fork
+
 ### 2026-11-01 DNS：tddt.com.cn 加入 fake-ip-filter（修复 tailscaled 在 Clash TUN 下登录自建控制面失败）
 
 - 开始：2026-11-01 20:30 +08:00 (UTC+8)
