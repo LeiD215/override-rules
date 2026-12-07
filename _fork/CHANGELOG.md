@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+### 2026-12-07 发布：v2.5.20 —— 携带 mlkem 开关发版（与 v2.7.4 双线并列）
+
+- 开始：2026-12-07 14:56 +08:00 (UTC+8)
+- 结束：2026-12-07 15:05 +08:00 (UTC+8)
+- 类型：发布 / 版本号 / 客户端兼容 / 双版本线同步
+- 对象：`package.json`（2.5.19 → 2.5.20）、`convert.min.js`（重建，含 2.5.20 标记与开关）、`_fork/CHANGELOG.md`
+- 原因：`mlkem` 开关已随 PR #8 合入 main（2.5 线），为让 2.5.x 线发布产物（dist / `@v2.5.x` 钉版）同样携带开关，并保持 main 上被跟踪的 `convert.min.js` 版本标记与 package.json 一致，发 2.5.20。
+- 修改：`package.json` 2.5.19 → 2.5.20；重建 `convert.min.js`（内含 `support-x25519mlkem768` 逻辑，版本标记 2.5.20）。
+- 验证：`npm run build` 退出码 0；`prettier --check` / `npm run lint` 通过；node vm 调 `main()`：默认与 `mlkem=true` 注入、`mlkem=false` 不注入、vmess 不注入；`convert.min.js` 含 `2.5.20` 与 `support-x25519mlkem768`。
+- 影响：USER 合并后建 `src-v2.5.20` tag → release.yaml 重建 dist v2.5.20（含开关）；`@main`、`@v2.5.20` 均可取到带开关脚本。jsdelivr 无版本 URL 取最高版本，由 v2.7.4 覆盖。
+- 撤回：否
+- author: sentinel-claude-01（哨兵 Claude），经 USER 授权操作 fork
+
 ### 2026-12-07 功能：vless+reality 节点注入 support-x25519mlkem768（默认开，适配 xray ≥ v26.9.8 Reality 强制 MLKEM）
 
 - 开始：2026-12-07 14:00 +08:00 (UTC+8)
