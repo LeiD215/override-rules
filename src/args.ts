@@ -30,6 +30,7 @@ export function buildFeatureFlags(args: ScriptArgs): FeatureFlags {
         keepAliveEnabled: parseBool(args.keepalive),
         fakeIPEnabled: parseBool(args.fakeip, true),
         quicEnabled: parseBool(args.quic),
+        mlkemEnabled: parseBool(args.mlkem, true),
         regexFilter: parseBool(args.regex),
         tunEnabled: parseBool(args.tun),
         countryThreshold: parseNumber(args.threshold, 2),
