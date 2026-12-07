@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+### 2026-12-07 功能：vless+reality 节点注入 support-x25519mlkem768（默认开，适配 xray ≥ v26.9.8 Reality 强制 MLKEM）
+
+- 开始：2026-12-07 14:00 +08:00 (UTC+8)
+- 结束：2026-12-07 14:28 +08:00 (UTC+8)
+- 类型：功能新增 / 客户端兼容 / JS 覆写脚本
+- 对象：`src/args.ts`、`src/main.ts`、`src/types.ts`、`README.md`、`convert.min.js`（产物）、`_fork/CHANGELOG.md`
+- 原因：bwh1 从 v26.6.18 升到 v26.12.6（内嵌 xray 26.11.9）后，本机/天枢/枢机全部 Clash（mihomo）客户端连 bwh1 VLRV（VLESS+Reality+Vision）失败。根因实证到上游代码：`xtls/reality` 提交 `8cdf7bf9`（2026-09-08）起强制要求客户端 ClientHello 的 key_shares 带 X25519MLKEM768 混合密钥共享，否则服务器按 "authentication failed or validation criteria not met" 拒绝；而 mihomo 默认会主动剥掉 MLKEM（`BuildRemovedX25519MLKEM768HandshakeState`）。mihomo stable v1.19.34 已带 `reality-opts.support-x25519mlkem768` 配置项可保留 MLKEM，故无需改任何核心、无需自定义编译。
+- 修改：新增覆写脚本参数 `mlkem`；`mlkemEnabled: parseBool(args.mlkem, true)`（**默认开启**，显式 `#mlkem=false` 关闭）；在 `main()` 中对所有 `type === "vless"` 且带 `reality-opts` 的节点注入 `support-x25519mlkem768: true`（vmess/无 reality 节点跳过）。产物 `convert.min.js` 一并构建入 main——fork 的 main 分支此前已取消跟踪产物，jsdelivr 默认分支 URL 只出冻结旧缓存，不提交产物则新逻辑无法被 `https://cdn.jsdelivr.net/gh/LeiD215/override-rules/convert.min.js` 服务到。
+- 验证：`npm run artifacts`（typecheck + build + generate）退出码 0；`prettier --check`、`npm run lint` 通过；node vm 模拟 SubStore 调 `main()`：默认/`mlkem=true` → 注入 `true`、`mlkem=false` → 不注入、vmess 不注入；`convert.min.js` 内含注入逻辑（22043 字节，对应当前 main 源码）;bwh1 回环实测：mihomo v1.19.34 + `support-x25519mlkem768: true` + chrome/safari/firefox 指纹对 xray 26.11.9 与 26.6.1 均 204（双向兼容）。
+- 影响：合并到 main 后，`https://cdn.jsdelivr.net/gh/LeiD215/override-rules/convert.min.js` 以新脚本提供，所有经该覆写生成的 vless+reality 节点默认带 `support-x25519mlkem768: true`；对史前（reality 库 <2025）服务器存在低概率不兼容，可用 `#mlkem=false` 一键全局关闭。客户端指纹须为 Auto 系（chrome/firefox/safari）才有 MLKEM 效果。此记录外的事实调查（根因字节级定位、版本对照、互操作实验、收尾）见桌面交接文档 `bwh1-X-PANEL-VLRV故障排查交接文档_20261207.md`。
+- 撤回：否
+- author: sentinel-claude-01（哨兵 Claude），经 USER 授权操作 fork
+
 ### 2026-11-01 DNS：tddt.com.cn 加入 fake-ip-filter（修复 tailscaled 在 Clash TUN 下登录自建控制面失败）
 
 - 开始：2026-11-01 20:30 +08:00 (UTC+8)
