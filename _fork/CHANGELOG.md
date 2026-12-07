@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+### 2026-12-07 端到端验证：bwh1 恢复高版本 v26.12.6（xray 26.11.9），mlkem 开关与 server 双向兼容（Clash 2.7.4）
+
+- 开始：2026-12-07 15:20 +08:00 (UTC+8)
+- 结束：2026-12-07 15:35 +08:00 (UTC+8)
+- 类型：生产验证 / 客户端兼容 / 回归
+- 对象：bwh1 服务器二进制恢复（`/usr/local/x-ui/x-ui`、`/usr/local/x-ui/bin/xray-linux-amd64`）、`_fork/CHANGELOG.md`（本条记录）
+- 原因：mlkem 开关（上文 2026-12-07 功能条目）已默认开启并双线发版（2.5.20 / 2.7.4）。为验证"开关注入后的客户端对高版本 xray 也兼容"，按 USER 指示把 bwh1（此前为解决旧客户端不兼容降级到 26.6.18）**恢复回高版本 v26.12.6 / xray 26.11.9**，用 USER 本地已升级到 **2.7.4** 的 Clash 规则做端到端验证。
+- 修改：bwh1 二进制替换恢复（snapshot `/root/xui-pre-swap-20261207T122605Z` 还原 x-ui.26.12.6 / xray-linux-amd64.26.11.9，sha 与 MANIFEST 一致：7c05dd6b / e87bce58）；`/etc/x-ui/x-ui.db` 与 license 保留未动；替换前另留 26.6.18 现役二进制备份 `/root/live-before-26126-restore-20261207T1530Z/`。**代码无改动**。
+- 验证：`x-ui -v`=26.12.6、xray=26.11.9（sha e87bce58 复核一致）、服务 active、50177/2053/62789 监听正常；USER 本地 Clash（规则 2.7.4，mlkem 默认开启）连接 **HTTP 204 / 正常上网，USER 确认"完美，没问题了"**；服务端 `access.log` 出现 USER 设备 221.218.208.99 经 `inbound-50177 >> direct` 的 accepted 记录 + 实时 ESTAB；`error.log` 仍有零星 `authentication failed`（同 IP 成对出现 = 旧订阅条目/其它设备 url-test 轮询；IPv6 `failed to read client hello` = 公网扫描噪音），与 2.7.4 新版规则无关。
+- 影响：实证 **mlkem 开关双向兼容**——同一 mihomo（support-x25519mlkem768:true + Auto 系指纹）对 xray 26.6.1（旧）与 26.11.9（新）都握手成功；服务器可安心保持高版本。控制面教训：本机 Clash TUN 开启时全流量经 bwh1 代理，停 x-ui 会连掉本机外网与 SSH（详见桌面交接文档 §11）。
+- 撤回：否
+- author: sentinel-claude-01（哨兵 Claude），经 USER 授权操作 fork
+
 ### 2026-12-07 发布：v2.5.20 —— 携带 mlkem 开关发版（与 v2.7.4 双线并列）
 
 - 开始：2026-12-07 14:56 +08:00 (UTC+8)
