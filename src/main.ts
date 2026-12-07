@@ -12,6 +12,7 @@ https://github.com/powerfullz/override-rules
 - keepalive: 启用 tcp-keep-alive（默认 false）
 - fakeip: DNS 使用 FakeIP 模式（默认 true；传 false 时为 RedirHost）
 - quic: 允许 QUIC 流量（UDP 443，默认 false）
+- mlkem: 为 vless+reality 节点注入 support-x25519mlkem768: true，适配 xray ≥ v26.9.8 的 Reality 强制 MLKEM 检查（默认开启；显式传 mlkem=false 可关闭；需配合 chrome/firefox/safari 等 Auto 系指纹）
 - threshold: 地区节点数量小于该值时不显示分组 (默认 0)
 - regex: 使用正则过滤模式（include-all + filter）写入各地区代理组，而非直接枚举节点名称（默认 false）
 
@@ -64,6 +65,7 @@ const {
     keepAliveEnabled,
     fakeIPEnabled,
     quicEnabled,
+    mlkemEnabled,
     regexFilter,
     tunEnabled,
     countryThreshold,
@@ -72,6 +74,20 @@ const {
 function main(config: ClashConfig): ClashConfig {
     if (!config.proxies || !Array.isArray(config.proxies)) {
         throw new Error("[powerfullz 的覆写脚本] 错误：Clash 配置中缺少有效的 proxies 字段");
+    }
+    // 默认开启：为所有 vless+reality 节点注入 `support-x25519mlkem768: true`；`#mlkem=false` 可全局关闭。
+    // 背景：xray-core ≥ v26.9.8 内嵌的 xtls/reality（commit 8cdf7bf9c，2026-09-08）起强制要求
+    // 客户端 ClientHello 带 X25519MLKEM768 key share，否则报 "authentication failed or validation criteria not met"。
+    // mihomo 默认会在客户端做相反操作（BuildRemovedX25519MLKEM768HandshakeState 剥掉 MLKEM），
+    // 置 true 后保留 MLKEM；需配合 Auto 系指纹（chrome/firefox/safari），chrome120/firefox120/safari16/random 不含 MLKEM。
+    // 开关对新旧 Reality 服务器均兼容（26.6.1 与 26.11.9 实测 204）。
+    if (mlkemEnabled) {
+        for (const node of config.proxies) {
+            if (node.type !== "vless") continue;
+            const realityOpts = node["reality-opts"];
+            if (typeof realityOpts !== "object" || realityOpts === null) continue;
+            (realityOpts as Record<string, unknown>)["support-x25519mlkem768"] = true;
+        }
     }
     const { landingNodes, nonLandingNodes } = parseNodesByLanding(config.proxies);
     const landing = landingNodes.length > 0 && nonLandingNodes.length > 0;

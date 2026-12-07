@@ -6,6 +6,7 @@ export interface ScriptArgs {
     keepalive?: string;
     fakeip?: string;
     quic?: string;
+    mlkem?: string;
     regex?: string;
     threshold?: string;
     tun?: string;
@@ -20,6 +21,7 @@ export interface FeatureFlags {
     keepAliveEnabled: boolean;
     fakeIPEnabled: boolean;
     quicEnabled: boolean;
+    mlkemEnabled: boolean;
     regexFilter: boolean;
     countryThreshold: number;
     tunEnabled: boolean;
